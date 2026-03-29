@@ -1,0 +1,28 @@
+{# SchoolManagementSystem/templates/academic/confirm_delete.html #}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} | PDB Secondary School (Beta){% endblock %}
+
+{% block content %}
+    <div class="max-w-md mx-auto bg-white p-8 rounded-lg shadow-md">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">{{ page_title }}</h1>
+
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-6" role="alert">
+            <strong class="font-bold">Warning!</strong>
+            <span class="block sm:inline">{{ confirm_message }}</span>
+        </div>
+
+        <form method="post" class="flex justify-end space-x-3">
+            {% csrf_token %}
+            <a href="javascript:history.back()"
+               class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                Cancel
+            </a>
+            <button type="submit"
+                    class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                Confirm Delete
+            </button>
+        </form>
+    </div>
+{% endblock content %}

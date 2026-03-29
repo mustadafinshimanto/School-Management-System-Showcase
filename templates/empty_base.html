@@ -1,0 +1,77 @@
+{# SchoolManagementSystem/templates/empty_base.html #}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PDB Secondary School (Beta){% endblock %}</title>
+    {# Tailwind CSS CDN #}
+    <script src="https://cdn.tailwindcss.com"></script>
+    {# Poppins Font from Google Fonts #}
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet">
+    {# Custom CSS (if any global empty_base styles are needed) #}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+    {% block extra_head %}{% endblock %}
+
+    <style>
+        /* NEW: Infinite background scrolling animation for empty_base */
+        /* Background data (Original source: https://subtlepatterns.com/grid-me/) */
+        /* Converted $bg-width and $bg-height to direct values */
+        @-webkit-keyframes bg-scrolling-reverse {
+            100% {
+                background-position: 50px 50px;
+            }
+        }
+
+        @-moz-keyframes bg-scrolling-reverse {
+            100% {
+                background-position: 50px 50px;
+            }
+        }
+
+        @-o-keyframes bg-scrolling-reverse {
+            100% {
+                background-position: 50px 50px;
+            }
+        }
+
+        @keyframes bg-scrolling-reverse {
+            100% {
+                background-position: 50px 50px;
+            }
+        }
+
+        body {
+            /* img size is 50x50 */
+            background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAIAAACRXR/mAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAIGNIUk0AAHolAACAgwAA+f8AAIDpAAB1MAAA6mAAADqYAAAXb5JfxUYAAABnSURBVHja7M5RDYAwDEXRDgmvEocnlrQS2SwUFST9uEfBGWs9c97nbGtDcquqiKhOImLs/UpuzVzWEi1atGjRokWLFi1atGjRokWLFi1atGjRokWLFi1af7Ukz8xWp8z8AAAA//8DAJ4LoEAAlL1nAAAAAElFTkSuQmCC") repeat 0 0;
+
+            -webkit-animation: bg-scrolling-reverse .92s infinite; /* Safari 4+ */
+            -moz-animation: bg-scrolling-reverse .92s infinite; /* Fx 5+ */
+            -o-animation: bg-scrolling-reverse .92s infinite; /* Opera 12+ */
+            animation: bg-scrolling-reverse .92s infinite; /* IE 10+ */
+            -webkit-animation-timing-function: linear;
+            -moz-animation-timing-function: linear;
+            -o-animation-timing-function: linear;
+            animation-timing-function: linear;
+
+            /* Ensure content is visible on top of background */
+            color: #333; /* Default text color for light background */
+            font-family: 'Poppins', sans-serif; /* Keep Poppins font */
+            background-color: #f0f4f8; /* A very light base color, will be overlaid by pattern */
+        }
+
+        /* Ensure the login/register containers appear on top */
+        .login-container, .register-container {
+            position: relative;
+            z-index: 10; /* Bring to front */
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+{% block content %}
+{% endblock %}
+</body>
+</html>

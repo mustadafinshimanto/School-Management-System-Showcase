@@ -1,0 +1,971 @@
+{# SchoolManagementSystem/templates/base.html #}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title|default:"PDB Secondary School (Beta)" }}</title>
+    {# Tailwind CSS CDN #}
+    <script src="https://cdn.tailwindcss.com"></script>
+    {# Poppins Font from Google Fonts #}
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet">
+    {# Custom CSS #}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <style>
+        /* General Body and Font */
+        body {
+            font-family: 'Poppins', sans-serif;
+            /* Background color set on the main content wrapper div now */
+        }
+
+        /* Custom scrollbar for sidebar */
+        .sidebar-nav::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .sidebar-nav::-webkit-scrollbar-track {
+            background: #e0e7ff; /* Light blue track */
+        }
+
+        .sidebar-nav::-webkit-scrollbar-thumb {
+            background-color: #6366f1; /* Indigo-500 */
+            border-radius: 4px;
+            border: 2px solid #e0e7ff;
+        }
+
+        /* Active navigation link styling - Adjusted for light theme */
+        .nav-link.active {
+            background-color: #e0e7ff; /* Indigo-100 */
+            color: #4f46e5; /* Indigo-600 for text */
+            font-weight: 600;
+            border-left: 4px solid #4f46e5; /* Indigo-600 accent border */
+            padding-left: 12px;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.2); /* Subtle glow for active */
+        }
+
+        .nav-link.active svg {
+            color: #4f46e5; /* Indigo-600 icon for active state */
+        }
+
+        /* Dropdown styles - Adjusted for light theme */
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            background-color: #ffffff; /* White background */
+            min-width: 160px;
+            box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            border-radius: 0.375rem;
+            right: 0;
+            top: 100%;
+            margin-top: 0.5rem;
+            border: 1px solid #e5e7eb; /* Light border */
+        }
+
+        .dropdown-menu.active {
+            display: block;
+        }
+
+        .dropdown-menu a {
+            color: #374151; /* Dark gray text */
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            border-radius: 0.375rem;
+        }
+
+        .dropdown-menu a:hover {
+            background-color: #f3f4f6; /* Light gray hover */
+        }
+
+        /* --- Animations for Light Mode --- */
+        @-webkit-keyframes bg-scrolling-reverse {
+            100% {
+                background-position: 50px 50px;
+            }
+        }
+
+        @-moz-keyframes bg-scrolling-reverse {
+            100% {
+                background-position: 50px 50px;
+            }
+        }
+
+        @-o-keyframes bg-scrolling-reverse {
+            100% {
+                background-position: 50px 50px;
+            }
+        }
+
+        @keyframes bg-scrolling-reverse {
+            100% {
+                background-position: 50px 50px;
+            }
+        }
+
+        @-webkit-keyframes bg-scrolling {
+            0% {
+                background-position: 50px 50px;
+            }
+        }
+
+        @-moz-keyframes bg-scrolling {
+            0% {
+                background-position: 50px 50px;
+            }
+        }
+
+        @-o-keyframes bg-scrolling {
+            0% {
+                background-position: 50px 50px;
+            }
+        }
+
+        @keyframes bg-scrolling {
+            0% {
+                background-position: 50px 50px;
+            }
+        }
+
+        .infinite-scroll-bg {
+            background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAIAAACRXR/mAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAIGNIUk0AAHolAACAgwAA+f8AAIDpAAB1MAAA6mAAADqYAAAXb5JfxUYAAABnSURBVHja7M5RDYAwDEXRDgmvEocnlrQS2SwUFST9uEfBGWs9c97nbGtDcquqiKhOImLs/UpuzVzWEi1atGjRokWLFi1atGjRokWLFi1atGjRokWLFi1af7Ukz8xWp8z8AAAA//8DAJ4LoEAAlL1nAAAAAElFTkSuQmCC") repeat 0 0;
+            -webkit-animation: bg-scrolling-reverse .92s infinite;
+            -moz-animation: bg-scrolling-reverse .92s infinite;
+            -o-animation: bg-scrolling-reverse .92s infinite;
+            animation: bg-scrolling-reverse .92s infinite;
+            -webkit-animation-timing-function: linear;
+            -moz-animation-timing-function: linear;
+            -o-animation-timing-function: linear;
+            animation-timing-function: linear;
+            position: absolute; /* Important to layer it correctly */
+            inset: 0; /* Cover the entire parent */
+            z-index: -1; /* Ensure it's behind orbs/particles if needed */
+        }
+
+        /* --- End Animations --- */
+
+        /* Mobile Sidebar specific styles */
+        /* Hidden by default on small screens, shown on medium and larger */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 256px; /* w-64 */
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 50; /* Higher than main content but below modal */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* Added shadow for depth */
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 40; /* Below sidebar, above main content */
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Adjust main content for smaller screens when sidebar is closed */
+        @media (min-width: 768px) { /* md breakpoint */
+            .sidebar {
+                position: relative;
+                transform: translateX(0);
+                width: 256px; /* w-64 */
+                flex-shrink: 0; /* Prevent sidebar from shrinking */
+            }
+            .overlay {
+                display: none; /* Hide overlay on larger screens */
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
+{# Animated Background Wrapper #}
+<div class="fixed inset-0 bg-gray-50 -z-10">
+    <!-- Infinite Scrolling Background -->
+    <div class="infinite-scroll-bg"></div>
+
+    <!-- Gradient Orbs (Light) -->
+    <div class="absolute top-[-150px] left-[-150px] w-[500px] h-[500px] bg-gradient-to-br from-blue-200 via-indigo-300 to-purple-200 rounded-full blur-[120px] opacity-30 animate-orb"></div>
+    <div class="absolute bottom-[-200px] right-[-200px] w-[600px] h-[600px] bg-gradient-to-tr from-cyan-200 via-blue-300 to-indigo-200 rounded-full blur-[150px] opacity-30 animate-orb-slow"></div>
+
+    <!-- Floating Particles (Light) -->
+    {% for i in "123456789012345" %}
+        <div class="absolute bg-gray-300 rounded-full opacity-30 w-2 h-2 animate-float"
+             style="top: {{ forloop.counter0|add:"5" }}%; left: {{ forloop.counter|add:"10" }}%; animation-delay: {{ forloop.counter0|add:"0.3" }}s;"></div>
+    {% endfor %}
+</div>
+
+{# Top Navigation Bar #}
+<header class="bg-gradient-to-r from-blue-100 to-indigo-200 text-gray-800 p-4 shadow-md z-30"> {# Increased z-index #}
+    <div class="container mx-auto flex justify-between items-center">
+        {# Mobile menu button - visible only on small screens #}
+        <button id="mobileMenuBtn" class="md:hidden p-2 rounded-md text-gray-700 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-indigo-500 transition duration-150 ease-in-out">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </button>
+
+        <div class="text-xl font-bold">
+            <a href="{% url 'home' %}" class="hover:text-gray-600">PDB Secondary School (Beta)</a>
+        </div>
+        <nav class="space-x-4 flex items-center">
+            {# Notification Dropdown #}
+            <div class="relative">
+                <button id="notificationBtn"
+                        class="p-2 rounded-full hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-indigo-500 transition duration-150 ease-in-out hover:shadow-lg hover:shadow-indigo-300/30">
+                    <svg class="h-6 w-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                    </svg>
+                </button>
+                <div id="notificationDropdown" class="dropdown-menu">
+                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">No new notifications</a>
+                </div>
+            </div>
+
+            {# User Menu Dropdown #}
+            <div class="relative">
+                <button id="userMenuBtn"
+                        class="flex items-center space-x-2 text-gray-800 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-indigo-500 transition duration-150 ease-in-out hover:shadow-lg hover:shadow-indigo-300/30 rounded-full pr-2">
+                    <img class="h-8 w-8 rounded-full object-cover" src="{% static 'images/default_profile.png' %}"
+                         alt="User Avatar">
+                    <span>{{ request.user.get_full_name|default:"Guest" }}</span>
+                    <svg class="h-5 w-5 text-gray-700" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                         fill="currentColor">
+                        <path fill-rule="evenodd"
+                              d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                              clip-rule="evenodd"/>
+                    </svg>
+                </button>
+                <div id="userMenuDropdown" class="dropdown-menu">
+                    <a href="{% url 'users:my_profile' %}" class="text-gray-700 hover:bg-gray-100">My Profile</a>
+                    <a href="{% url 'users:password_change' %}" class="text-gray-700 hover:bg-gray-100">Change
+                        Password</a>
+                    <a href="{% url 'users:logout' %}" class="text-gray-700 hover:bg-gray-100">Logout</a>
+                </div>
+            </div>
+        </nav>
+    </div>
+</header>
+
+{# Main Content Area with Sidebar #}
+<div class="flex flex-1">
+    {# Sidebar Navigation #}
+    <aside id="sidebar" class="sidebar bg-white text-gray-800 p-4 flex flex-col shadow-lg overflow-y-auto sidebar-nav md:relative md:translate-x-0 md:border-r border-gray-200">
+        <nav class="flex-1">
+            <ul class="space-y-2">
+                {# 1. Dashboard #}
+                <li>
+                    <a href="{% url 'users:dashboard' %}"
+                       class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                             viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001 1h3v-3m-3 3h3a1 1 0 001-1v-3m-3 3h3a1 1 0 001-1v-3"/>
+                        </svg>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+
+                {# 2. User Management #}
+                {% if request.user.is_authenticated and request.user.role == 'admin' or request.user.role == 'teacher' %}
+                    <li class="mt-4 pt-4 border-t border-gray-200">
+                        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">User
+                            Management</h3>
+                    </li>
+                    {% if request.user.role == 'admin' %}
+                        <li>
+                            <a href="{% url 'users:user_list' %}"
+                               class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'user_' in request.resolver_match.url_name and 'bulk_user_upload' not in request.resolver_match.url_name %}active{% endif %}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                     viewBox="0 0 24 24"
+                                     stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M17 20h2a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2h2m10-10l2 2m-2-2l-4-4m4 4V7m0 10h-4m-4-4H7m4 0h-4m-4 0h-4"/>
+                                </svg>
+                                <span>Users</span>
+                            </a>
+                        </li>
+                        {# Bulk User Upload Link #}
+                        <li>
+                            <a href="{% url 'users:bulk_user_upload' %}"
+                               class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'bulk_user_upload' in request.resolver_match.url_name %}active{% endif %}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                     viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                </svg>
+                                <span>Bulk User Upload</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'users:teacher_list' %}"
+                               class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'teacher_' in request.resolver_match.url_name %}active{% endif %}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                     viewBox="0 0 24 24"
+                                     stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M12 14c-3.313 0-6 2.687-6 6h12c0-3.313-2.687-6-6-6zM12 10a4 4 0 110-8 4 4 0 010 8z"/>
+                                </svg>
+                                <span>Teachers</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'users:parent_list' %}"
+                               class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'parent_' in request.resolver_match.url_name %}active{% endif %}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                     viewBox="0 0 24 24"
+                                     stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M17 20h2a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2h2m10-10l2 2m-2-2l-4-4m4 4V7m0 10h-4m-4-4H7m4 0h-4m-4 0h-4"/>
+                                </svg>
+                                <span>Parents</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                    {# Student List for Admin and Teacher #}
+                    <li>
+                        <a href="{% url 'users:student_list' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'student_' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M18 10a6 6 0 11-12 0 6 6 0 0112 0zM12 14c-3.313 0-6 2.687-6 6h12c0-3.313-2.687-6-6-6z"/>
+                            </svg>
+                            <span>Students</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                {# 3. Academic Management #}
+                {% if request.user.is_authenticated and request.user.role == 'admin' or request.user.role == 'teacher' %}
+                    <li class="mt-4 pt-4 border-t border-gray-200">
+                        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Academic
+                            Management</h3>
+                    </li>
+                    {% if request.user.role == 'admin' %}
+                        <li>
+                            <a href="{% url 'academic:academic_session_list' %}"
+                               class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'academic_session' in request.resolver_match.url_name %}active{% endif %}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                     viewBox="0 0 24 24"
+                                     stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                <span>Academic Sessions</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'academic:class_list' %}"
+                               class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'class_' in request.resolver_match.url_name and 'class_subject' not in request.resolver_match.url_name and 'class_test' not in request.resolver_match.url_name %}active{% endif %}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                     viewBox="0 0 24 24"
+                                     stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                                </svg>
+                                <span>Classes</span>
+                            </a>
+                        </li>
+                        <li>
+    <a href="{% url 'academic:section_list' %}"
+       class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'section' in request.resolver_match.url_name %}active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M3 6a3 3 0 013-3h12a3 3 0 013 3v12a3 3 0 01-3 3H6a3 3 0 01-3-3V6z 
+                     M7 9h10M7 13h6" />
+        </svg>
+        <span>Sections</span>
+    </a>
+</li>
+<li>
+    <a href="{% url 'academic:division_list' %}"
+       class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'division' in request.resolver_match.url_name %}active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <span>Divisions</span>
+    </a>
+</li>
+
+                        <li>
+                            <a href="{% url 'academic:subject_list' %}"
+                               class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'subject_' in request.resolver_match.url_name %}active{% endif %}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                     viewBox="0 0 24 24"
+                                     stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18s-3.332.477-4.5 1.253"/>
+                                </svg>
+                                <span>Subjects</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'academic:class_subject_assignment_list' %}"
+                               class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'class_subject_assignment' in request.resolver_match.url_name %}active{% endif %}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                     viewBox="0 0 24 24"
+                                     stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8H4a2 2 0 01-2-2v-4A2 2 0 014 10h2m-2 4h4m-4 0h4m-4 0H4a2 2 0 01-2-2V7a2 2 0 012-2h2m-2 4h4m-4 0h4m-4 0H4a2 2 0 01-2-2V7a2 2 0 012-2h2m-2 4h4m-4 0h4"/>
+                                </svg>
+                                <span>Class-Subject Assign</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'academic:class_routine_list' %}"
+                               class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'class_routine' in request.resolver_match.url_name %}active{% endif %}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                     viewBox="0 0 24 24"
+                                     stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                <span>Class Routine</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                    {# Attendance - Now visible for Admin AND Teacher #}
+                    <li>
+                        <a href="{% url 'academic:attendance_list' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'attendance_record' in request.resolver_match.url_name or 'attendance_list' in request.resolver_match.url_name or 'attendance_selection' in request.resolver_match.url_name or 'attendance_detail_edit' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>Attendance</span>
+                        </a>
+                    </li>
+                    {# Assignments - Now visible for Admin AND Teacher #}
+                    <li>
+                        <a href="{% url 'academic:assignment_list' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'assignment' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M19 11H5m14 0a2 2 0 012 2v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2h2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v2M7 7h10"/>
+                            </svg>
+                            <span>Assignments</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                {# 4. Exam Management #}
+                {% if request.user.is_authenticated and request.user.role == 'admin' or request.user.role == 'teacher' %}
+                    <li class="mt-4 pt-4 border-t border-gray-200">
+                        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Exam
+                            Management</h3>
+                    </li>
+                    {# Exam Types - Admin Only #}
+                    {% if request.user.role == 'admin' %}
+                        <li>
+                            <a href="{% url 'marks:exam_type_list' %}"
+                               class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'exam_type' in request.resolver_match.url_name %}active{% endif %}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                     viewBox="0 0 24 24"
+                                     stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M9 17v-2m3 2v-4m3 2v-6m2 10H7a2 2 0 00-2-2V7a2 2 0 002-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 00.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                                <span>Exam Types</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                    {# Exams - Admin Only #}
+                    {% if request.user.role == 'admin' %}
+                        <li>
+                            <a href="{% url 'exams:exam_list' %}"
+                               class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'exam_' in request.resolver_match.url_name and 'exam_schedule' not in request.resolver_match.url_name %}active{% endif %}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                     viewBox="0 0 24 24"
+                                     stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M9 17v-2m3 2v-4m3 2v-6m2 10H7a2 2 0 00-2-2V7a2 2 0 002-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 00.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                                <span>Exams</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                    {# Exam Schedules - Admin Only #}
+                    {% if request.user.role == 'admin' %}
+                        <li>
+                            <a href="{% url 'exams:exam_schedule_list' %}"
+                               class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'exam_schedule' in request.resolver_match.url_name %}active{% endif %}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                     viewBox="0 0 24 24"
+                                     stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                <span>Exam Schedules</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                    <li>
+                        <a href="{% url 'exams:question_list' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'question' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M8.228 9.228a4.5 4.5 0 000 6.364M14.000 7.000l-2.828 2.828M14.000 7.000a4.5 4.5 0 00-6.364 0M14.000 7.000L11.172 9.828M11 11.172L14 14.172m-3 0l-2.828 2.828M11 11.172l-2.828 2.828M11 11.172L8.228 14.000M14 14.172l-2.828 2.828"/>
+                            </svg>
+                            <span>Questions</span>
+                        </a>
+                    </li>
+
+ {% if request.user.is_authenticated and request.user.role == 'admin' or request.user.role == 'teacher' %}
+<li>
+    <a href="{% url 'questionbank:bulk_upload' %}"
+       class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'bulk_upload' in request.resolver_match.url_name %}active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Bulk Upload Questions</span>
+    </a>
+</li>
+<li>
+    <a href="{% url 'questionbank:generator' %}"
+       class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'generator' in request.resolver_match.url_name %}active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 6v6l4 2" />
+        </svg>
+        <span>Question Generator</span>
+    </a>
+</li>
+{% endif %}
+
+
+
+{% endif %}
+                
+
+                {# 5. Marks Management #}
+                {% if request.user.is_authenticated and request.user.role == 'admin' or request.user.role == 'teacher' %}
+                    <li class="mt-4 pt-4 border-t border-gray-200">
+                        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Marks
+                            Management</h3>
+                    </li>
+                    <li>
+                        <a href="{% url 'marks:student_exam_mark_list' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'student_exam_mark_list' in request.resolver_match.url_name or 'student_exam_mark_update' in request.resolver_match.url_name or 'student_exam_mark_delete' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 17v-2m3 2v-4m3 2v-6m2 10H7a2 2 0 00-2-2V7a2 2 0 002-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 00.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            <span>Student Exam Marks</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'marks:student_exam_mark_submission_select' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'student_exam_mark_submission_select' in request.resolver_match.url_name or 'student_exam_mark_entry_form' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 17v-2m3 2v-4m3 2v-6m2 10H7a2 2 0 00-2-2V7a2 2 0 002-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 00.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            <span>Student Mark Entry</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'marks:student_marksheet_select' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'student_marksheet_select' in request.resolver_match.url_name or 'student_marksheet' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 17v-2m3 2v-4m3 2v-6m2 10H7a2 2 0 00-2-2V7a2 2 0 002-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 00.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            <span>View Student Marksheet</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'marks:mark_comparison_select' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'mark_comparison' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2v-7a2 2 0 00-2-2h-2a2 2 0 00-2 2v7zm-6 4h.01M17 17h.01"/>
+                            </svg>
+                            <span>Marksheet Comparison</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'marks:class_test_list' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'class_test' in request.resolver_match.url_name and 'class_test_mark' not in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 17v-2m3 2v-4m3 2v-6m2 10H7a2 2 0 00-2-2V7a2 2 0 002-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 00.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            <span>Class Tests</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'marks:class_test_mark_submission_select' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'class_test_mark_submission_select' in request.resolver_match.url_name or 'class_test_mark_entry_form' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 17v-2m3 2v-4m3 2v-6m2 10H7a2 2 0 00-2-2V7a2 2 0 002-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 00.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            <span>Class Test Marks</span>
+                        </a>
+                    </li>
+                {% endif %} {# This is the closing tag for the 'Marks Management' section's main if condition #}
+
+                {# 6. Config Management #}
+                {% if request.user.is_authenticated and request.user.role == 'admin' %}
+                    <li class="mt-4 pt-4 border-t border-gray-200">
+                        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Config
+                            Management</h3>
+                    </li>
+                    {# Exam Structures - Admin Only (moved here) #}
+                    <li>
+                        <a href="{% url 'marks:exam_structure_list' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'exam_structure' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M4 7v10a2 2 0 002 2h12a2 2 0 002-2V7m-2 4H6m4 0h4m-4 0h.01M16 4h-4L8 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2h-4L16 4z"/>
+                            </svg>
+                            <span>Exam Structures</span>
+                        </a>
+                    </li>
+                    {# System Configs - Admin Only (moved here) #}
+                    <li>
+                        <a href="{% url 'marks:system_configuration_list' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'system_configuration' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span>System Configs</span>
+                        </a>
+                    </li>
+                    {# Grading Config - Admin Only (moved here) #}
+                    <li>
+                        <a href="{% url 'marks:grading_configuration_list' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'grading_configuration' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 5h18M4 12h16a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2a1 1 0 011-1z"/>
+                            </svg>
+                            <span>Grading Config</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                {# 7. General #}
+                {% if request.user.is_authenticated and request.user.role == 'admin' %}
+                    <li class="mt-4 pt-4 border-t border-gray-200">
+                        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">General</h3>
+                    </li>
+                    <li>
+                        <a href="{% url 'academic:notice_list' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'notice' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            </svg>
+                            <span>Notices</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'academic:syllabus_list' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'syllabus' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            <span>Syllabus</span>
+                        </a>
+                    </li>
+                    <li>
+    <a href="{% url 'academic:fee_category_list' %}"
+       class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'fee_category' in request.resolver_match.url_name %}active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Fee Categories</span>
+    </a>
+</li>
+
+                    <li>
+                        <a href="{% url 'academic:fee_list' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'fee_' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-8a2 2 0 00-2-2H9a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                            <span>Fees</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'academic:fee_payment_list' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'fee_payment' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 8h6m-5 0v5m-5-5H7m4 2h4m-4 2h4m-4 2h4m-4 2h4"/>
+                            </svg>
+                            <span>Fee Payments</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                {# Student Portal Section #}
+                {% if request.user.is_authenticated and request.user.role == 'student' %}
+                    <li class="mt-4 pt-4 border-t border-gray-200">
+                        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Student
+                            Portal</h3>
+                    </li>
+                    {# New link for My Marksheet #}
+                    {% if request.user.student_profile and request.user.student_profile.academic_session %} {# Ensure the student profile and academic session exists #}
+                        <li>
+                            <a href="{% url 'marks:student_marksheet' student_pk=request.user.student_profile.pk academic_session_pk=request.user.student_profile.academic_session.pk %}"
+                               class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'student_marksheet' in request.resolver_match.url_name %}active{% endif %}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                     viewBox="0 0 24 24"
+                                     stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M9 17v-2m3 2v-4m3 2v-6m2 10H7a2 2 0 00-2-2V7a2 2 0 002-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 00.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                                <span>My Marksheet</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                    <li>
+                        <a href="{% url 'exams:student_exam_schedule' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'student_exam_schedule' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <span>My Exam Schedule</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'academic:assignment_list' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'assignment' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M19 11H5m14 0a2 2 0 012 2v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2h2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v2M7 7h10"/>
+                            </svg>
+                            <span>My Assignments</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'academic:attendance_list' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'attendance_record' in request.resolver_match.url_name or 'attendance_list' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>My Attendance</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                {# Parent Portal Section #}
+                {% if request.user.is_authenticated and request.user.role == 'parent' %}
+                    <li class="mt-4 pt-4 border-t border-gray-200">
+                        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Parent Portal</h3>
+                    </li>
+                    <li>
+                        <a href="{% url 'users:parent_child_list' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'parent_child_list' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M17 20h2a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2h2m10-10l2 2m-2-2l-4-4m4 4V7m0 10h-4m-4-4H7m4 0h-4m-4 0h-4"/>
+                            </svg>
+                            <span>My Children</span>
+                        </a>
+                    </li>
+                    {# New link for Children's Marksheets, leading to the selection view #}
+                    <li>
+                        <a href="{% url 'marks:student_marksheet_select' %}"
+                           class="nav-link flex items-center space-x-3 p-2 rounded-md hover:bg-gray-100 hover:shadow-sm hover:translate-x-0.5 transition-all duration-200 ease-in-out {% if 'student_marksheet_select' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 17v-2m3 2v-4m3 2v-6m2 10H7a2 2 0 00-2-2V7a2 2 0 002-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 00.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            <span>Children's Marksheets</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+            </ul>
+        </nav>
+    </aside>
+
+    {# Overlay for mobile sidebar #}
+    <div id="sidebarOverlay" class="overlay md:hidden"></div>
+
+    {# Main Content Area for Page Specific Content #}
+    <main class="flex-1 p-6 overflow-y-auto">
+        {# Main content wrapper card - now consistent with bulk_user_upload.html #}
+        <div class="bg-white rounded-3xl p-10 shadow-xl border border-gray-200">
+            <h1 class="text-3xl font-bold text-gray-800 mb-6">
+                {% block header_title %}{{ page_title|default:"Dashboard" }}{% endblock %} {# Re-added block for header title #}
+            </h1>
+
+            {# Messages #}
+            {% if messages %}
+                <div class="mb-4 space-y-2">
+                    {% for message in messages %}
+                        <div class="p-3 rounded-md shadow-md {% if message.tags == 'success' %}bg-green-100 text-green-800{% elif message.tags == 'error' %}bg-red-100 text-red-800{% elif message.tags == 'warning' %}bg-yellow-100 text-yellow-800{% else %}bg-blue-100 text-blue-800{% endif %}"
+                             role="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {# Page Specific Content will go here #}
+            {% block content %}
+            {% endblock %}
+        </div>
+    </main>
+</div>
+
+{# Footer #}
+<footer class="bg-gray-100 text-gray-700 p-4 text-center mt-auto z-10 border-t border-gray-200">
+    <div class="container mx-auto">
+        &copy; 2025 School Management System. All rights reserved.
+    </div>
+</footer>
+
+{# Global Modal for Confirmations/Messages #}
+<div id="globalModal"
+     class="fixed inset-0 bg-gray-200 bg-opacity-70 overflow-y-auto h-full w-full z-50 hidden flex items-center justify-center">
+    <div class="relative p-8 border w-96 shadow-lg rounded-xl bg-white text-gray-800 transform transition-all duration-300 scale-95 opacity-0"
+         id="modalContainer">
+        <h3 class="text-xl font-bold mb-4" id="modalTitle"></h3>
+        <p class="text-gray-700 mb-6" id="modalMessage"></p>
+        <div class="flex justify-end space-x-4">
+            <button id="modalConfirmBtn"
+                    class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition duration-150 ease-in-out">
+                Confirm
+            </button>
+            <button id="modalCancelBtn"
+                    class="px-6 py-2 bg-gray-300 text-gray-800 rounded-md hover:bg-gray-400 transition duration-150 ease-in-out">
+                Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/main.js' %}" defer></script>
+<script>
+    // Global modal functions
+    function showGlobalModal(title, message, onConfirm) {
+        const modal = document.getElementById('globalModal');
+        const modalContainer = document.getElementById('modalContainer');
+        document.getElementById('modalTitle').innerText = title;
+        document.getElementById('modalMessage').innerText = message;
+        modal.classList.remove('hidden');
+
+        // Animate modal in
+        setTimeout(() => {
+            modalContainer.classList.add('opacity-100', 'scale-100');
+            modalContainer.classList.remove('scale-95', 'opacity-0');
+        }, 50);
+
+        const confirmBtn = document.getElementById('modalConfirmBtn');
+        const cancelBtn = document.getElementById('modalCancelBtn');
+
+        // Clear previous listeners
+        confirmBtn.onclick = null;
+        cancelBtn.onclick = null;
+
+        confirmBtn.onclick = () => {
+            if (onConfirm) {
+                onConfirm();
+            }
+            closeGlobalModal();
+        };
+
+        cancelBtn.onclick = () => {
+            closeGlobalModal();
+        };
+    }
+
+    function closeGlobalModal() {
+        const modal = document.getElementById('globalModal');
+        const modalContainer = document.getElementById('modalContainer');
+
+        // Animate modal out
+        modalContainer.classList.remove('opacity-100', 'scale-100');
+        modalContainer.classList.add('scale-95', 'opacity-0');
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300); // Match transition duration
+    }
+</script>
+</body>
+</html>
