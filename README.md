@@ -1,11 +1,10 @@
 # School Management System
 
-**Developer: Mustadafin Shimanto**
+**Developer**: Mustadafin Shimanto  
+**Project Status**: Portfolio Showcase
 
-> [!NOTE]
-> This repository is a **Portfolio Showcase of Vive Coding**. The entire project was created using **AI** within the **Antigravity IDE**.
-> 
-> *Note: This project was developed and sold through freelancing. As such, the core commercial implementation remains private.*
+> [!NOTE]  
+> This project is a showcase of **Live Coding** where the entire application was created using **AI**. The development was conducted using the **Antigravity** IDE.
 
 A comprehensive, Django-based School Management System (SMS) designed to streamline academic and administrative operations.
  This system provides a robust platform for managing students, teachers, parents, academic sessions, attendance, fees, exams, and more.
