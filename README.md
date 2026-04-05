@@ -1,13 +1,24 @@
 # School Management System
 
 **Developer**: Mustadafin Shimanto  
-**Project Status**: Portfolio Showcase
+**Project Status**: Showcase Only
 
-> [!NOTE]  
-> This project is a showcase of **Live Coding** where the entire application was created using **AI**. The development was conducted using the **Antigravity** IDE.
+> [!IMPORTANT]
+> **Showcase & Copyright Notice**
+> 
+> This repository is maintained strictly as a **showcase** of my development capabilities and the effectiveness of **AI-driven Live Coding** (using the **Antigravity** IDE).
+> 
+> Please be advised that:
+> - **Exclusive Copyright**: All rights, including the entire codebase and its architecture, are reserved exclusively by the developer, **Mustadafin Shimanto**.
+> - **Commercial Project**: This system is currently **sold locally** as a proprietary solution for educational institutions.
+> - **Usage Restrictions**: Public or private redistribution, direct use, or unauthorized modification of this code is **prohibited**. This repository is not intended to be a public library or a toolkit for others to use.
+> 
+> If you are interested in a similar solution or the proprietary version of this software, please contact the developer directly.
 
-A comprehensive, Django-based School Management System (SMS) designed to streamline academic and administrative operations.
- This system provides a robust platform for managing students, teachers, parents, academic sessions, attendance, fees, exams, and more.
+---
+
+A comprehensive, Django-based School Management System (SMS) designed to streamline academic and administrative operations. 
+This system provides a robust platform for managing students, teachers, parents, academic sessions, attendance, fees, exams, and more.
 
 ## 🚀 Features
 
@@ -38,12 +49,14 @@ A comprehensive, Django-based School Management System (SMS) designed to streaml
 - Python 3.10+
 - pip (Python package manager)
 
-## ⚙️ Installation & Setup
+## ⚙️ Setup for Local Review (For Developers)
+
+*The follow steps are for the purpose of demonstrating the implementation steps and are not an invitation for general use.*
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/yourusername/SchoolManagementSystem.git
-   cd SchoolManagementSystem
+   git clone https://github.com/mustadafinshimanto/School-Management-System-Showcase.git
+   cd School-Management-System-Showcase
    ```
 
 2. **Create a virtual environment**:
@@ -79,18 +92,16 @@ A comprehensive, Django-based School Management System (SMS) designed to streaml
 
 7. **Run the development server**:
    ```bash
-   python manage.py run server
+   python manage.py runserver
    ```
 
-## 🔒 Security Note
+## 📄 License & Intellectual Property
 
-- **SECRET_KEY**: Never share your `.env` file or commit it to version control.
-- **DEBUG**: Ensure `DEBUG=False` in production environments.
-- **Database**: For production, transition from SQLite to a robust database like PostgreSQL.
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is **Proprietary Software**. 
+- **Copyright (c) 2024-2025 Mustadafin Shimanto**.
+- All rights reserved.
+- No permission is granted for reuse, redistribution, or modification by third parties.
 
 ---
-*Built with ❤️ for better school management.*
+*Built with professional craftsmanship and AI excellence.*
+

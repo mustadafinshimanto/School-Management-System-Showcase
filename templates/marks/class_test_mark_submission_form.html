@@ -30,11 +30,6 @@
             {% csrf_token %}
             {{ formset.management_form }} {# IMPORTANT: Include the management form for formsets #}
 
-            {# DEBUG: Check formset.forms count and students_in_class count in template #}
-            <p>DEBUG (Template HTML): Formset has {{ formset.forms|length }} forms.</p>
-            <p>DEBUG (Template HTML): Students in class QuerySet count: {{ students_in_class.count }}</p>
-            <p>DEBUG (Template HTML): Students in class list length: {{ students_in_class|length }}</p>
-
             <div class="overflow-x-auto mb-6">
                 <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
@@ -51,17 +46,13 @@
                             class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Remarks
                         </th>
-                        {# Added Remarks column header #}
                     </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
-                    {# Corrected: Iterate over students_in_class and use forloop.counter0 to get corresponding form #}
-                    {# Debug: Check if students_in_class itself has items #}
                     {% if students_in_class %}
                         {% for student_obj in students_in_class %}
                             {% with form=formset.forms|get_item:forloop.counter0 %}
                                 <tr>
-                                    {# Hidden fields for the current form. It's crucial they are inside the loop for each form. #}
                                     <div style="display: none;">
                                         {{ form.id }} {# Needed for existing instances #}
                                         {{ form.student }}
@@ -73,15 +64,6 @@
                                         </div>
                                         {% if form.student.errors %}
                                             <p class="mt-1 text-sm text-red-600">{{ form.student.errors }}</p>{% endif %}
-                                        {# Debug check if form object is valid (optional, remove after fix) #}
-                                        {% if not form %}
-                                            <p class="text-red-500">Error: Form is NONE
-                                                for {{ student_obj.user.get_full_name }}.
-                                                Index: {{ forloop.counter0 }}</p>
-                                        {% elif form.errors %}
-                                            <p class="text-red-500">DEBUG: Form has errors
-                                                for {{ student_obj.user.get_full_name }}: {{ form.errors }}</p>
-                                        {% endif %}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         {{ form.marks_obtained }}
@@ -89,7 +71,7 @@
                                             <p class="mt-1 text-sm text-red-600">Marks Error: {{ error }}</p>
                                         {% endfor %}
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap"> {# Added Remarks cell #}
+                                    <td class="px-6 py-4 whitespace-nowrap">
                                         {{ form.remarks }}
                                         {% for error in form.remarks.errors %}
                                             <p class="mt-1 text-sm text-red-600">Remarks Error: {{ error }}</p>
@@ -98,12 +80,11 @@
                                 </tr>
                             {% endwith %}
                         {% endfor %}
-                    {% else %} {# Fallback if students_in_class is truly empty #}
+                    {% else %}
                         <tr>
                             <td colspan="3" class="px-6 py-4 text-center text-sm text-gray-500">No students found in
-                                this class. (Template's fallback)
+                                this class.
                             </td>
-                            {# Updated colspan #}
                         </tr>
                     {% endif %}
                     </tbody>

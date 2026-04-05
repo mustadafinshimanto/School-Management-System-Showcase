@@ -137,16 +137,16 @@ def bulk_question_upload(request):
                     if r.get("Options"):
                         options_list = [o.strip() for o in str(r["Options"]).split(",")]
 
-                        Question.objects.create(
-                          class_obj=class_obj,
-                          division=division,
-                          topic=topic,
-                          text=r["Question"],
-                          question_type=r["Type"],  # ✅ correct field name
-                          options=options_list if options_list else None,
-                            correct_answer=r.get("Correct Answer"),
-                           points=int(r.get("Points", 1)),
-)
+                    Question.objects.create(
+                        class_obj=class_obj,
+                        division=division,
+                        topic=topic,
+                        text=r["Question"],
+                        question_type=r["Type"],
+                        options=options_list if options_list else None,
+                        correct_answer=r.get("Correct Answer"),
+                        points=int(r.get("Points", 1)),
+                    )
 
 
                     created_count += 1

@@ -1,17 +1,15 @@
 # SchoolManagementSystem/academic/views.py
-from datetime import date  # Added date import
+from datetime import date
 from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib import messages
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from django.db import transaction  # Added import for transaction
-from django.db.models import Q, Count  # Added F for annotations
-from django.forms import modelformset_factory  # Added import for modelformset_factory
+from django.db import transaction
+from django.db.models import Q, Count
+from django.forms import modelformset_factory
 from django.http import JsonResponse
-from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_POST  # For AJAX view and POST-only views
+from django.views.decorators.http import require_GET, require_POST
 
 # Import models from other apps (for foreign keys or related logic)
 from users.models import Student, TeacherProfile

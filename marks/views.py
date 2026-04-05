@@ -641,18 +641,13 @@ def student_exam_mark_delete_view(request, pk):
 @login_required
 @user_passes_test(is_admin_or_teacher)  # Admin or Teacher can list class tests
 def class_test_list_view(request):
-    from marks.models import ClassTest
-    from academic.models import AcademicSession, Class, Subject
-    
-
     class_tests = ClassTest.objects.all().select_related("academic_session", "class_obj", "subject", "exam_type")
     academic_sessions = AcademicSession.objects.all()
     classes = Class.objects.all()
     subjects = Subject.objects.all()
-    exam_types = ExamType.objects.all()   # ✅ Add this
+    exam_types = ExamType.objects.all()
 
     # Pagination
-    from django.core.paginator import Paginator
     paginator = Paginator(class_tests, 10)
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
@@ -663,7 +658,7 @@ def class_test_list_view(request):
         "academic_sessions": academic_sessions,
         "classes": classes,
         "subjects": subjects,
-        "exam_types": exam_types,   # ✅ Send to template
+        "exam_types": exam_types,
     })
 
 @login_required
