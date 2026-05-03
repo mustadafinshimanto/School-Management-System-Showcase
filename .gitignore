@@ -12,6 +12,12 @@ staticfiles/
 # Backup files
 *.bak
 
+# IDEs / Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
 # Environment variables
 .env
 
